@@ -42,10 +42,16 @@ always with zero missed deadlines.
 
 **Caveats that must accompany these numbers in any report:**
 
-- Only one day of data so far.
+- Only one day of data.
 - Uses CAISO's *average* emissions rate, not *marginal* emissions (see section 4.3).
 - Jobs are simulated, not real cloud workloads.
 - Assumes unlimited capacity: any number of jobs can run in the same hour.
+
+**Since the MVP: a full-year check.** We have since run the same two schedulers over all
+of 2020 using the Let's Wait Awhile research dataset. The carbon-aware scheduler emitted
+about 9% less than FIFO, with zero missed deadlines. That result uses a different year and
+a different emissions metric, so it is **not** comparable with the table above. See
+[LWA_DATASET.md](LWA_DATASET.md).
 
 ---
 
@@ -145,6 +151,14 @@ found in the real files:
   (configurable).
 
 An hour only gets an intensity value if all twelve 5-minute readings are present.
+
+**Since the MVP: a fourth number, for backtests only.** The Let's Wait Awhile dataset
+(2020) brings its own metric, `lwa_avg_lifecycle_co2e_g_per_kwh`. It is an average rate
+like CAISO's, but calculated by the paper's authors from the generation mix and
+life-cycle emission factors, so the values are not interchangeable. It is used only by
+the full-year backtest and is never mixed with the three above. That dataset has no
+forecasts, so the backtest builds its scheduling signals from past actual values
+(`greenshift/carbon/historical.py`). Details in [LWA_DATASET.md](LWA_DATASET.md).
 
 ### 4.4 Simulated jobs (GS-28)
 
@@ -300,7 +314,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-All 83 tests should pass. They don't need internet access.
+All tests should pass. They don't need internet access.
 
 ### 6.2 Run the full pipeline for one day
 
@@ -365,6 +379,8 @@ Other things worth exploring:
 - Compare `forecast_used.csv` with `caiso_actual_emissions.csv`: how well does the
   approximation rank the hours?
 - Try a winter day, a cloudy day, or the November 1 fall-back day.
+- Run a whole year instead of one day, on the Let's Wait Awhile dataset. It takes two
+  commands and a few seconds: see [LWA_DATASET.md](LWA_DATASET.md), section 8.
 
 ### 6.4 Where data goes
 
@@ -382,8 +398,10 @@ greenshift/
     oasis.py            GS-16  download OASIS forecasts
     combine.py          GS-24  clean + combine into an hourly table
     outlook.py          GS-44  download actual CO2 + demand
+    lwa.py              GS-83  Let's Wait Awhile 2020 dataset (backtests)
   carbon/
     approximation.py           renewable-share approximation (scheduling signal)
+    historical.py       GS-84  scheduling signals built from past actual data
   workload/
     jobs.py             GS-28  simulated jobs
   scheduling/
@@ -395,7 +413,11 @@ greenshift/
     runner.py           GS-32  run jobs through schedulers
     emissions.py        GS-34  score schedules with actual emissions
     run.py                     end-to-end command
-tests/                         one test file per module (83 tests)
+    backtest.py         GS-85  full-year comparison on historical data
+tests/                         one test file per module
+docs/
+  MVP_WALKTHROUGH.md           this document
+  LWA_DATASET.md               the Let's Wait Awhile dataset and full-year results
 ```
 
 ## 8. Jira map
@@ -412,6 +434,9 @@ tests/                         one test file per module (83 tests)
 | GS-44 | Import Actual Carbon Emissions Data | Done |
 | GS-32 | Run Workloads Through a Scheduler | Done |
 | GS-34 | Calculate Carbon Emissions | Done |
+| GS-83 | Import Let's Wait Awhile California Carbon Data | Done |
+| GS-84 | Build Scheduler Signals from Historical Carbon Data | Done |
+| GS-85 | Backtest Schedulers on a Full Year of Historical Data | Done |
 
 ## 9. How we work in Git
 
@@ -440,5 +465,8 @@ tests/                         one test file per module (83 tests)
 2. **API** so GreenShift runs as a service (submit jobs, get schedules and results).
 3. **Dashboard** to visualize schedules, carbon signals and savings.
 4. **Cloud deployment** of the service.
-5. **Kubernetes integration** (next semester): a Kubernetes adapter submits each
+5. **Follow-ups on the full-year backtest** (see [LWA_DATASET.md](LWA_DATASET.md),
+   section 9): cross-check the dataset's time zone against CAISO's own 2020 files, and
+   try the paper's forecast-error model as a third scheduling signal.
+6. **Kubernetes integration** (next semester): a Kubernetes adapter submits each
    `ScheduledJob` at its chosen start time. The schedulers don't need to change.
