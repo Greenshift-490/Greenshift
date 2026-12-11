@@ -37,6 +37,25 @@ python -m greenshift.data.outlook --day 2026-10-01
 Files are saved to `data/raw/` (ignored by git). Each download gets its own file with
 the retrieval time in its name, so earlier forecasts are never overwritten.
 
+## Backtesting on a full year (Let's Wait Awhile dataset)
+
+A research dataset of California carbon intensity for all of 2020 lets us compare the
+carbon-aware scheduler with immediate execution (FIFO) over a whole year:
+
+```bash
+python -m greenshift.data.lwa                                          # download + prepare, once
+python -m greenshift.simulation.backtest --day 2020-01-01 --days 366   # run the comparison
+```
+
+See [docs/LWA_DATASET.md](docs/LWA_DATASET.md) for the data source, what we changed, the
+results and their caveats.
+
+The data comes from the paper below. Cite it wherever these results are shown:
+
+> Philipp Wiesner, Ilja Behnke, Dominik Scheinert, Kordian Gontarska, and Lauritz Thamsen.
+> "Let's Wait Awhile: How Temporal Workload Shifting Can Reduce Carbon Emissions in the
+> Cloud." Middleware '21, ACM, 2021. https://doi.org/10.1145/3464298.3493399
+
 ## Project layout
 
 ```

@@ -6,6 +6,8 @@ never be mistaken for a measured emissions rate in results or on the dashboard.
 
 Planned signals:
 * ``approximation.py``  renewable-share approximation from CAISO OASIS (this MVP)
+* ``historical.py``     signals built from past actual data, for backtests on a
+                        historical dataset (perfect foresight, day-ahead persistence)
 * ``midas.py``          MIDAS marginal emissions forecast (later)
 * CAISO average emissions (later, for evaluation only, never shown to schedulers)
 """
